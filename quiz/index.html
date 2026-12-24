@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#123b52">
+    <title>Révisions — Motilité oculaire et strabisme</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        color: #183343;
+        background: #f2f6f7;
+        font-synthesis: none;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-width: 320px;
+      }
+
+      a {
+        color: #087b78;
+      }
+
+      .topbar {
+        padding: 18px max(24px, calc((100% - 920px) / 2));
+        color: #e9f4f5;
+        background: #123b52;
+        font-size: 0.9rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+      }
+
+      main {
+        width: min(100% - 32px, 760px);
+        margin: 48px auto;
+      }
+
+      .intro {
+        margin-bottom: 28px;
+      }
+
+      .eyebrow {
+        margin: 0 0 8px;
+        color: #087b78;
+        font-size: 0.78rem;
+        font-weight: 800;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        margin: 0;
+        color: #123b52;
+        font-size: clamp(1.8rem, 5vw, 2.6rem);
+        line-height: 1.12;
+      }
+
+      .intro p:last-child {
+        max-width: 600px;
+        margin: 12px 0 0;
+        color: #4c6471;
+        line-height: 1.6;
+      }
+
+      .card {
+        padding: clamp(20px, 5vw, 36px);
+        border: 1px solid #dce7e9;
+        border-radius: 20px;
+        background: #fff;
+        box-shadow: 0 16px 40px rgb(18 59 82 / 8%);
+      }
+
+      .quiz-meta {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 12px;
+        color: #4c6471;
+        font-size: 0.9rem;
+        font-weight: 650;
+      }
+
+      progress {
+        display: block;
+        width: 100%;
+        height: 8px;
+        margin-bottom: 28px;
+        overflow: hidden;
+        border: 0;
+        border-radius: 99px;
+        background: #e7eff0;
+        accent-color: #087b78;
+      }
+
+      progress::-webkit-progress-bar {
+        border-radius: 99px;
+        background: #e7eff0;
+      }
+
+      progress::-webkit-progress-value {
+        border-radius: 99px;
+        background: #087b78;
+      }
+
+      progress::-moz-progress-bar {
+        border-radius: 99px;
+        background: #087b78;
+      }
+
+      h2 {
+        margin: 0 0 20px;
+        color: #183343;
+        font-size: clamp(1.15rem, 3vw, 1.4rem);
+        line-height: 1.45;
+      }
+
+      .options {
+        display: grid;
+        gap: 11px;
+      }
+
+      .option {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        width: 100%;
+        padding: 14px 16px;
+        border: 1px solid #dce7e9;
+        border-radius: 12px;
+        color: #183343;
+        background: #fff;
+        font: inherit;
+        line-height: 1.45;
+        text-align: left;
+        cursor: pointer;
+        transition: border-color 150ms ease, background 150ms ease;
+      }
+
+      .option:not(:disabled):hover,
+      .option:focus-visible {
+        border-color: #087b78;
+        outline: 3px solid rgb(8 123 120 / 15%);
+      }
+
+      .option:disabled {
+        cursor: default;
+      }
+
+      .option.correct {
+        border-color: #16814b;
+        background: #edf8f1;
+      }
+
+      .option.incorrect {
+        border-color: #b43e43;
+        background: #fff1f0;
+      }
+
+      .letter {
+        display: grid;
+        flex: 0 0 28px;
+        width: 28px;
+        height: 28px;
+        place-items: center;
+        border-radius: 8px;
+        color: #087b78;
+        background: #e8f4f3;
+        font-size: 0.82rem;
+        font-weight: 800;
+      }
+
+      .feedback {
+        min-height: 28px;
+        margin: 18px 0 0;
+        line-height: 1.55;
+      }
+
+      .feedback[data-state="correct"] {
+        color: #12663b;
+      }
+
+      .feedback[data-state="incorrect"] {
+        color: #9d3035;
+      }
+
+      .feedback[data-state="error"] {
+        color: #9d3035;
+      }
+
+      .actions {
+        display: flex;
+        justify-content: flex-end;
+        margin-top: 22px;
+      }
+
+      .primary {
+        min-height: 46px;
+        padding: 11px 20px;
+        border: 0;
+        border-radius: 10px;
+        color: #fff;
+        background: #087b78;
+        font: inherit;
+        font-weight: 750;
+        cursor: pointer;
+      }
+
+      .primary:hover:not(:disabled) {
+        background: #066764;
+      }
+
+      .primary:disabled {
+        background: #9bb6b7;
+        cursor: not-allowed;
+      }
+
+      .result {
+        text-align: center;
+      }
+
+      .result h2 {
+        margin-bottom: 8px;
+      }
+
+      .result-score {
+        margin: 12px 0 8px;
+        color: #087b78;
+        font-size: 2.7rem;
+        font-weight: 850;
+      }
+
+      .result p {
+        color: #4c6471;
+      }
+
+      .result .primary {
+        margin-top: 12px;
+      }
+
+      .resources {
+        margin-top: 32px;
+        padding: 22px 24px;
+        border: 1px solid #dce7e9;
+        border-radius: 16px;
+        background: #fff;
+      }
+
+      .resources h2 {
+        margin: 0 0 12px;
+        font-size: 1rem;
+      }
+
+      .resources ul {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 10px 22px;
+        margin: 0;
+        padding-left: 20px;
+        color: #087b78;
+      }
+
+      .resources a {
+        line-height: 1.5;
+      }
+
+      .loading {
+        color: #4c6471;
+      }
+
+      [hidden] {
+        display: none !important;
+      }
+
+      @media (max-width: 520px) {
+        main {
+          margin: 32px auto;
+        }
+
+        .topbar {
+          padding-inline: 20px;
+        }
+
+        .quiz-meta {
+          font-size: 0.82rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">ORTHOMIND · ESPACE DE RÉVISION</header>
+    <main>
+      <section class="intro" aria-labelledby="page-title">
+        <p class="eyebrow">Motilité oculaire</p>
+        <h1 id="page-title">Strabisme : QCM interactif</h1>
+        <p>40 questions pour réviser l’introduction au strabisme, les formes concomitantes et paralytiques, la physiopathologie et la malvoyance chez l’enfant. Une correction expliquée suit chaque réponse.</p>
+      </section>
+
+      <section class="card" aria-label="Questionnaire">
+        <p id="loading" class="loading" role="status">Chargement des questions…</p>
+        <p id="error" class="feedback" data-state="error" role="alert" hidden></p>
+        <div id="quiz" hidden>
+          <div class="quiz-meta">
+            <span id="question-count"></span>
+            <span id="score"></span>
+          </div>
+          <progress id="progress" max="40" value="0" aria-label="Progression du questionnaire"></progress>
+          <div id="question-panel">
+            <h2 id="question"></h2>
+            <div id="options" class="options"></div>
+            <p id="feedback" class="feedback" aria-live="polite"></p>
+            <div class="actions">
+              <button id="next" class="primary" type="button" disabled>Question suivante</button>
+            </div>
+          </div>
+          <div id="result" class="result" aria-live="polite" hidden>
+            <p class="eyebrow">Questionnaire terminé</p>
+            <h2>Votre résultat</h2>
+            <p id="final-score" class="result-score"></p>
+            <p id="result-message"></p>
+            <button id="restart" class="primary" type="button">Recommencer</button>
+          </div>
+        </div>
+      </section>
+
+      <nav class="resources" aria-label="Résumés des chapitres">
+        <h2>Résumés des chapitres (PDF)</h2>
+        <ul>
+          <li><a href="../resume/motilite/introduction-strabisme.pdf">Introduction au strabisme</a></li>
+          <li><a href="../resume/motilite/physiopathologie-classification-strabismes.pdf">Physiopathologie et classification</a></li>
+          <li><a href="../resume/motilite/strabismes-concomitants.pdf">Strabismes concomitants</a></li>
+          <li><a href="../resume/motilite/strabismes-paralytiques.pdf">Strabismes paralytiques</a></li>
+          <li><a href="../resume/motilite/enfant-malvoyant.pdf">Malvoyance chez l’enfant</a></li>
+        </ul>
+      </nav>
+    </main>
+
+    <script>
+      const loading = document.querySelector("#loading");
+      const error = document.querySelector("#error");
+      const quiz = document.querySelector("#quiz");
+      const questionPanel = document.querySelector("#question-panel");
+      const resultPanel = document.querySelector("#result");
+      const questionCount = document.querySelector("#question-count");
+      const questionText = document.querySelector("#question");
+      const options = document.querySelector("#options");
+      const feedback = document.querySelector("#feedback");
+      const scoreText = document.querySelector("#score");
+      const progress = document.querySelector("#progress");
+      const nextButton = document.querySelector("#next");
+      const restartButton = document.querySelector("#restart");
+      let questions = [];
+      let currentIndex = 0;
+      let score = 0;
+      let answered = false;
+
+      function showError(message) {
+        loading.hidden = true;
+        error.textContent = message;
+        error.hidden = false;
+      }
+
+      function renderQuestion() {
+        const current = questions[currentIndex];
+        answered = false;
+        questionCount.textContent = `Question ${currentIndex + 1} sur ${questions.length}`;
+        scoreText.textContent = `Score : ${score}`;
+        progress.max = questions.length;
+        progress.value = currentIndex;
+        questionText.textContent = current.question;
+        feedback.textContent = "";
+        feedback.removeAttribute("data-state");
+        nextButton.disabled = true;
+        nextButton.textContent = currentIndex === questions.length - 1 ? "Voir mon résultat" : "Question suivante";
+        options.replaceChildren();
+
+        for (const [letter, label] of Object.entries(current.options)) {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "option";
+          button.dataset.answer = letter;
+          const marker = document.createElement("span");
+          marker.className = "letter";
+          marker.textContent = letter;
+          const text = document.createElement("span");
+          text.textContent = label;
+          button.append(marker, text);
+          button.addEventListener("click", () => selectAnswer(button, current));
+          options.append(button);
+        }
+      }
+
+      function selectAnswer(selected, current) {
+        if (answered) return;
+        answered = true;
+        const correct = selected.dataset.answer === current.answer;
+        if (correct) score += 1;
+
+        for (const button of options.querySelectorAll(".option")) {
+          button.disabled = true;
+          if (button.dataset.answer === current.answer) button.classList.add("correct");
+        }
+        if (!correct) selected.classList.add("incorrect");
+
+        feedback.dataset.state = correct ? "correct" : "incorrect";
+        feedback.textContent = `${correct ? "Bonne réponse." : `Réponse incorrecte. La bonne réponse est ${current.answer}.`} ${current.explanation}`;
+        scoreText.textContent = `Score : ${score}`;
+        progress.value = currentIndex + 1;
+        nextButton.disabled = false;
+        nextButton.focus();
+      }
+
+      function finishQuiz() {
+        questionPanel.hidden = true;
+        resultPanel.hidden = false;
+        progress.value = questions.length;
+        const percentage = Math.round((score / questions.length) * 100);
+        document.querySelector("#final-score").textContent = `${score} / ${questions.length}`;
+        document.querySelector("#result-message").textContent = `Vous avez obtenu ${percentage} %.`;
+        restartButton.focus();
+      }
+
+      nextButton.addEventListener("click", () => {
+        if (!answered) return;
+        currentIndex += 1;
+        if (currentIndex >= questions.length) {
+          finishQuiz();
+          return;
+        }
+        renderQuestion();
+        questionText.focus();
+      });
+
+      restartButton.addEventListener("click", () => {
+        currentIndex = 0;
+        score = 0;
+        resultPanel.hidden = true;
+        questionPanel.hidden = false;
+        renderQuestion();
+        questionText.focus();
+      });
+
+      async function loadQuestions() {
+        try {
+          const response = await fetch("./motilite-qcm.json");
+          if (!response.ok) throw new Error("Le fichier de questions est introuvable.");
+          const data = await response.json();
+          if (!Array.isArray(data.questions) || data.questions.length === 0) {
+            throw new Error("Le fichier ne contient aucune question.");
+          }
+          for (const item of data.questions) {
+            if (!item.question || !item.options || !item.options[item.answer] || !item.explanation) {
+              throw new Error("Le fichier de questions contient une entrée invalide.");
+            }
+          }
+          questions = data.questions;
+          progress.max = questions.length;
+          loading.hidden = true;
+          quiz.hidden = false;
+          renderQuestion();
+        } catch {
+          showError("Impossible de charger le QCM. Ouvrez cette page depuis le dépôt servi par un serveur web (par exemple : python -m http.server à la racine du dépôt).");
+        }
+      }
+
+      loadQuestions();
+    </script>
+  </body>
+</html>
