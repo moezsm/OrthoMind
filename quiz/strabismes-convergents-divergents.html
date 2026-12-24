@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QCM — Strabismes convergents et divergents (163 questions)</title>
+<style>
+:root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#183343;background:#f2f6f7}
+*{box-sizing:border-box}
+body{margin:0;min-width:320px}
+header{background:#123b52;color:#fff;padding:18px 16px;text-align:center}
+header h1{margin:0;font-size:1.35rem}
+header p{margin:6px 0 0;color:#c9e0e4;font-size:.9rem}
+main{width:min(100% - 24px,780px);margin:24px auto}
+.card{background:#fff;border:1px solid #dce7e9;border-radius:16px;padding:22px;box-shadow:0 10px 30px rgb(18 59 82/8%)}
+label{display:block;margin:14px 0 6px;font-weight:700}
+select,button{font:inherit}
+select{width:100%;padding:10px;border-radius:8px;border:1px solid #b9cdd2;background:#fff}
+button{cursor:pointer;border-radius:10px;border:1px solid #087b78;padding:11px 18px;background:#087b78;color:#fff;font-weight:700}
+button.alt{background:#fff;color:#087b78}
+button:disabled{opacity:.45;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.meta{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:.85rem;font-weight:700;color:#4c6471}
+progress{width:100%;height:8px;accent-color:#087b78;margin-top:8px}
+h2{font-size:1.15rem;line-height:1.45}
+.opt{display:block;width:100%;text-align:left;margin:9px 0;background:#fff;color:#183343;border:2px solid #dce7e9;font-weight:500}
+.opt:disabled{opacity:1}
+.opt.ok{border-color:#16803c;background:#e8f7ed}
+.opt.ko{border-color:#b42318;background:#fdecea}
+.fb{margin-top:14px;padding:14px;border-radius:10px;background:#eef6f8;line-height:1.5}
+.score{font-size:2.6rem;font-weight:800;color:#087b78;margin:8px 0}
+table{width:100%;border-collapse:collapse}
+td,th{padding:7px;border-bottom:1px solid #dce7e9;text-align:left}
+details{margin:10px 0;border:1px solid #dce7e9;border-radius:10px;padding:10px;line-height:1.5}
+summary{cursor:pointer;font-weight:600}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <h1>Strabismes convergents &amp; divergents</h1>
+  <p>QCM interactif — 2ᵉ année Orthoptie — Leçons 7, 8 et 9</p>
+</header>
+<main>
+  <noscript><p>Activez JavaScript pour utiliser ce QCM.</p></noscript>
+
+  <section id="home" class="card">
+    <label for="course">Cours</label>
+    <select id="course"></select>
+    <label for="count">Nombre de questions</label>
+    <select id="count">
+      <option value="10">10</option><option value="30">30</option><option value="50">50</option><option value="0" selected>Toutes</option>
+    </select>
+    <label for="mode">Mode</label>
+    <select id="mode">
+      <option value="train">Entraînement (correction immédiate)</option>
+      <option value="exam">Examen (correction à la fin)</option>
+    </select>
+    <label><input type="checkbox" id="shuffle" checked> Mélanger les questions</label>
+    <div class="row">
+      <button id="start">Commencer</button>
+      <button id="missed" class="alt"></button>
+      <button id="resume" class="alt">Reprendre la série en cours</button>
+    </div>
+  </section>
+
+  <section id="quiz" class="card" hidden>
+    <div class="meta"><span id="pos"></span><span id="tag"></span><span id="live"></span></div>
+    <progress id="bar" value="0"></progress>
+    <h2 id="question" tabindex="-1"></h2>
+    <div id="options"></div>
+    <div id="feedback" class="fb" aria-live="polite" hidden></div>
+    <div class="row">
+      <button id="prev" class="alt">← Précédent</button>
+      <button id="next">Suivant →</button>
+      <button id="finish" class="alt">Terminer</button>
+      <button id="quit" class="alt">Accueil</button>
+    </div>
+    <p class="meta">Clavier : 1–4 répondre · ← → naviguer</p>
+  </section>
+
+  <section id="result" class="card" hidden>
+    <h2>Résultat</h2>
+    <p class="score" id="score"></p>
+    <p id="summary"></p>
+    <table><thead><tr><th>Cours</th><th>Réussite</th></tr></thead><tbody id="bycourse"></tbody></table>
+    <div class="row"><button id="retry">Refaire les erreurs</button><button id="back" class="alt">Accueil</button></div>
+    <div id="review"></div>
+  </section>
+</main>
+
+<script>
+"use strict";
+const COURSES = ["Strabismes convergents", "Strabismes divergents", "Divergent intermittent"];
+
+// Format : [question, bonne réponse, distracteurs..., explication] (options mélangées à l'affichage)
+const DATA = [
+[ // Leçon 7
+["Quel est le rapport approximatif de fréquence entre strabismes convergents et divergents ?","4 à 5 convergents pour 1 divergent","1 convergent pour 4 à 5 divergents","Fréquences égales","10 à 15 convergents pour 1 divergent","Les ésotropies sont de loin les plus fréquentes."],
+["Selon le cours, un strabisme est dit précoce lorsqu'il débute :","Avant 2 ans","Avant 4 ans","Avant 6 ans","Après 2 ans","Précoce : avant 2 ans ; tardif : après 2 ans. L'allure clinique et surtout le pronostic diffèrent."],
+["Le maximum de fréquence de début des strabismes convergents se situe :","Entre 1 et 3 ans","Entre 7 et 8 ans","Entre 5 et 6 ans","Après 10 ans","Les strabismes convergents débutent le plus souvent entre 1 et 3 ans."],
+["Un strabisme est alternant lorsque :","Chaque œil peut garder alternativement la fixation, les deux yeux ouverts","La déviation disparaît par moments","L'angle change selon la distance de fixation","La déviation passe de la convergence à la divergence","L'alternance suppose que chacun des deux yeux puisse maintenir la fixation."],
+["Quel est le meilleur test de l'alternance ?","L'examen sous écran","La cycloplégie","Le test stéréoscopique de Lang","Le test d'adaptation prismatique","Le cours désigne l'examen sous écran comme le meilleur test de l'alternance."],
+["Quelle répartition est donnée entre strabismes monoculaires et alternants ?","80 % monoculaires, 20 % alternants","20 % monoculaires, 80 % alternants","50 % et 50 %","65 % monoculaires, 35 % alternants","Les formes monoculaires dominent largement."],
+["Le but du traitement de l'amblyopie dans un strabisme monoculaire est de :","Rendre le strabisme alternant","Supprimer l'hypermétropie","Augmenter l'angle avant chirurgie","Rendre le strabisme intermittent","On distingue ainsi les alternants primitifs et ceux rendus alternants par le traitement."],
+["La variabilité ou la constance de la déviation est un caractère qui influe beaucoup sur :","Le pronostic fonctionnel","Le sens de la déviation","La longueur axiale","La couleur du reflet pupillaire","Il va de la constance absolue (rare) à l'intermittence vraie."],
+["Dans une intermittence vraie, entre les épisodes de strabisme :","Les axes visuels restent parallèles","L'œil reste en petite ésotropie","Il existe toujours une diplopie","La vision binoculaire est absente","Le strabisme n'apparaît que de temps en temps."],
+["Un strabisme accommodatif est lié à :","Une hypermétropie élevée ou un rapport AC/A anormal","Une paralysie du VI","Une cataracte congénitale","Un nystagmus à ressort","L'effort accommodatif entraîne une convergence anormale."],
+["Les ésotropies accommodatives réfractives surviennent surtout :","Entre 18 mois et 3 ans","Avant 3 mois","Entre 7 et 10 ans","Après 12 ans","Elles surviennent de 6 mois à 6 ans, surtout de 18 mois à 3 ans."],
+["L'hypermétropie associée aux ésotropies accommodatives réfractives varie typiquement de :","+3 à +10 dioptries","+0,5 à +1 dioptrie","+1 à +2 dioptries","−3 à −10 dioptries","C'est la fourchette donnée par le cours."],
+["Dans l'ésotropie accommodative réfractive pure, avec les verres correcteurs la déviation :","Disparaît totalement de loin et de près","Disparaît de loin seulement","Persiste en partie de loin et de près","Augmente de près","C'est ce qui la différencie de la forme partiellement accommodative."],
+["Une ésotropie partiellement accommodative se caractérise par :","Une ésodéviation de base persistant malgré la correction","Une disparition totale sous correction","Une déviation uniquement de près","Une divergence sous correction","La prescription optique ne fait pas entièrement disparaître la déviation."],
+["Les formes partiellement accommodatives sont souvent des formes accommodatives :","Traitées trop tardivement ou insuffisamment corrigées","Opérées trop tôt","Associées à une forte myopie","Corrigées par des verres trop puissants","Un retard ou une correction optique insuffisante favorise ce tableau."],
+["L'ésotropie accommodative non réfractive est attribuée à :","Une anomalie du rapport AC/A","Une anisométropie","Une aphakie unilatérale","Une paralysie de l'oblique supérieur","Il s'agit d'une dyssynergie accommodation-convergence."],
+["Dans la forme non réfractive, avec la correction optique totale :","Yeux droits de loin, ésotropie de près","Ésotropie de loin, yeux droits de près","Ésotropie identique de loin et de près","Exotropie de près","L'excès de convergence se manifeste en vision de près."],
+["Quelle prise en charge optique supprime l'ésodéviation de près par excès de convergence ?","Addition de verres positifs (+3), par verres bifocaux","Verres concaves","Prismes à base interne","Sous-correction de l'hypermétropie","L'addition +3 soulage l'accommodation de près."],
+["L'excès de convergence à rapport AC/A élevé :","Est indépendant de l'amétropie","N'existe que chez le myope","N'existe que chez l'emmétrope","Exige une hypermétropie supérieure à 10 D","Il est causé par le rapport AC/A quelle que soit l'amétropie."],
+["Les formes dites hypo-accommodatives concernent :","Les myopes non corrigés ou sous-corrigés","Les forts hypermétropes corrigés","Les presbytes hypermétropes","Les aphaques","L'accommodation très faible de près conduit à un effort anormal et à un excès de convergence."],
+["Chez le myope non ou sous-corrigé, l'ésodéviation de loin s'installe par :","Faiblesse de la divergence","Excès d'accommodation de loin","Paralysie du droit médial","Excès de divergence","Le cours évoque une faiblesse de la divergence."],
+["Le strabisme convergent précoce (congénital) apparaît avant :","L'âge de 6 mois","L'âge de 18 mois","L'âge de 2 ans et demi","L'âge de 3 ans","La déviation permanente précède l'établissement des liens binoculaires."],
+["Quelle part des ésotropies représente le strabisme précoce ?","56 %","10 %","25 %","90 %","Chiffre du cours : 56 % de l'ensemble des ésotropies."],
+["Lequel de ces antécédents est évocateur d'un strabisme précoce ?","Prématurité ou souffrance néonatale","Traumatisme oculaire à l'âge adulte","Presbytie","Cataracte sénile","Hérédité, anomalie chromosomique, prématurité et souffrance néonatale sont cités."],
+["Dans le strabisme précoce, l'hypermétropie :","Est souvent modérée et ne joue pas de rôle dans la genèse","Est la cause principale","Dépasse toujours +6 D","Est toujours absente","Elle peut être présente mais n'explique pas le strabisme."],
+["La fréquence de l'amblyopie dans le strabisme précoce est de :","35 à 50 %","1 à 5 %","10 à 15 %","90 à 100 %","Une amblyopie est présente dans 35 à 50 % des cas."],
+["L'angle d'une ésotropie précoce est typiquement :","Grand, souvent supérieur à 50 dioptries","Petit, inférieur à 10 dioptries","Toujours nul de loin","Variable entre 5 et 8 dioptries","Le grand angle est caractéristique ; le facteur accommodatif est souvent modéré."],
+["Dans le strabisme précoce, la limitation d'abduction correspond à :","Une pseudo-paralysie du droit latéral (externe)","Une paralysie vraie du droit médial","Une paralysie de l'oblique supérieur","Une fibrose du droit supérieur","La difficulté d'abduction mime une paralysie du droit externe."],
+["Quelle est la caractéristique majeure du strabisme précoce citée dans le cours ?","Le nystagmus manifeste latent","La photophobie","La diplopie","La myopisation de loin","Le nystagmus manifeste latent en est la caractéristique majeure."],
+["Dans le strabisme précoce, l'asymétrie du nystagmus optocinétique témoigne :","D'une altération de la vision binoculaire","D'une vision stéréoscopique normale","D'une forte myopie","D'une cataracte","Elle prouve que la vision binoculaire est altérée."],
+["La DVD (déviation verticale dissociée) est souvent confondue avec :","Une hyperaction des petits obliques","Une paralysie du VI","Un syndrome de Stilling-Turk-Duane","Un nystagmus isolé","DVD = déviation verticale dissociée ; ne pas la confondre avec l'hyperaction des obliques inférieurs."],
+["L'hyperaction des obliques inférieurs est retrouvée dans le strabisme précoce dans :","55 à 66 % des cas","5 à 10 % des cas","15 à 20 % des cas","95 % des cas","Fréquence donnée par le cours."],
+["Le strabisme essentiel à début tardif débute :","Au-delà de 2 ans et demi","Avant 6 mois","Entre 6 et 12 mois","Uniquement à l'âge adulte","Cette limite le différencie de la forme précoce."],
+["Quel est le mode d'installation habituel du strabisme essentiel tardif ?","Début souvent brusque, sans phase d'intermittence","Installation très lente sur 10 ans","Toujours précédé d'une exophorie","Présent dès la naissance","Une diplopie transitoire peut exister chez l'enfant de 4 ans."],
+["L'étiologie du strabisme essentiel tardif est :","Inconnue (hypothèse d'un dérèglement central)","Toujours une forte hypermétropie","Toujours une lésion rétinienne","Toujours traumatique","On l'appelle aussi strabisme convergent idiopathique."],
+["Dans le strabisme essentiel tardif, la vision binoculaire est :","Souvent conservée à un degré important","Toujours absente","Impossible à restaurer","Remplacée par une CRA dès le début","Le problème est surtout moteur : l'alignement permet de restaurer la binocularité, hors amblyopie."],
+["La correspondance rétinienne au début du strabisme essentiel tardif est :","Souvent normale","Toujours anormale","Absente","Anormale de loin et de près","Elle devient anormale en l'absence de traitement."],
+["Parmi les ésotropies, laquelle donne le meilleur résultat après traitement ?","L'ésotropie essentielle tardive","L'ésotropie précoce à grand angle","L'ésotropie nystagmique","Le strabisme de l'adulte avec amblyopie","Son pronostic est bon grâce à la binocularité préservée."],
+["Concernant strabisme et amblyopie, il est exact que :","Le strabisme peut entraîner une amblyopie et inversement","Seuls les strabismes précoces rendent amblyope","Une amblyopie ne peut jamais causer de strabisme","L'amblyopie n'influence pas le pronostic","La relation est à double sens."],
+["Une perte visuelle organique d'un œil, congénitale ou très précoce, tend à provoquer :","Une ésotropie","Une exotropie","Aucune déviation","Une hypotropie isolée","Le tonus de convergence excessif du jeune enfant favorise l'ésotropie."],
+["Une perte visuelle organique d'un œil survenant tardivement entraîne plutôt :","Un strabisme divergent","Un strabisme convergent","Un nystagmus manifeste latent","Un syndrome de Duane","Le tonus de convergence excessif a disparu après 2 à 3 ans."],
+["L'amblyopie fonctionnelle secondaire au strabisme doit être :","Dépistée systématiquement et traitée","Traitée seulement après la chirurgie de l'adulte","Ignorée si le strabisme est tardif","Recherchée uniquement si l'angle est grand","Du succès de son traitement découle celui du strabisme."],
+["Chez l'adulte porteur d'un strabisme de l'enfance non traité, on peut surtout espérer :","Une guérison esthétique","Une binocularité normale","La disparition spontanée","Une stéréoscopie parfaite","Les troubles sensoriels sont pratiquement définitifs."],
+["Le principal risque à craindre après chirurgie du strabisme convergent de l'adulte est :","La diplopie postopératoire","La cataracte","Le glaucome","La myopie","Elle est souvent gênante."],
+["La cause la plus fréquente du strabisme concomitant aigu serait :","La décompensation brutale d'une ésophorie préexistante","Une aphakie","Une forte myopie congénitale","Un traumatisme orbitaire","Il apparaît brutalement avec diplopie ; le cours indique que sa guérison nécessite la chirurgie."],
+["Le syndrome de Stilling-Türk-Duane est :","Un syndrome congénital de restriction des mouvements oculaires","Un strabisme accommodatif","Une forme de nystagmus isolé","Une exotropie sensorielle","Il associe notamment une limitation de l'abduction."],
+["Dans le syndrome de Duane, l'adduction de l'œil atteint peut s'accompagner de :","Rétraction du globe et rétrécissement de la fente palpébrale","Exophtalmie et élargissement de la fente","Ptosis bilatéral et mydriase","Cataracte et photophobie","Des mouvements verticaux (up shoot, down shoot) sont aussi possibles."],
+["Dans les tropies nystagmiques, le nystagmus :","Est à ressort et s'exagère à l'occlusion d'un œil","Est toujours pendulaire","Disparaît à l'occlusion","Garde le même sens quel que soit l'œil occlus","Son sens s'inverse selon l'œil occlus ; amblyopie bilatérale et torticolis sont fréquents."],
+["Le strabisme convergent psychosomatique se caractérise par :","Une grande variabilité angulaire","Un angle rigoureusement constant","Un nystagmus à ressort","Une limitation de l'abduction","Rare, il suit un trouble psychique, parfois sur terrain prédisposé."],
+["Un strabisme convergent iatrogène est généralement secondaire à :","La surcorrection chirurgicale d'un strabisme divergent ou la chirurgie du décollement de rétine","La correction totale d'une hypermétropie","L'occlusion intermittente","La cycloplégie","Ce sont les deux causes citées."]
+],
+[ // Leçon 8
+["Quelle est la fréquence relative des exotropies par rapport aux ésotropies ?","1 exotropie pour 4 à 5 ésotropies","4 à 5 exotropies pour 1 ésotropie","Fréquences identiques","1 exotropie pour 50 ésotropies","Les strabismes divergents sont moins nombreux."],
+["Quelle population est la plus touchée par les strabismes divergents ?","Les femmes","Les hommes","Les deux sexes à parts strictement égales","Uniquement les prématurés","La prédominance féminine est nette."],
+["La myopie acquise peut donner :","Des exotropies dites accommodatives","Des ésotropies congénitales","Un syndrome de Duane","Un nystagmus manifeste latent","Le cours la cite parmi les causes."],
+["Quels facteurs jouent un grand rôle dans la survenue d'une exotropie ?","Faiblesse de fusion et position de repos en exophorie","Forte hypertension oculaire","Excès de fusion et ésophorie","Daltonisme","La tendance à la divergence n'est plus compensée."],
+["Qu'est-ce qui peut lutter un certain temps contre la tendance à la divergence ?","La convergence volontaire","La divergence volontaire","La suppression","La cycloplégie","La puissance de convergence est bien supérieure à celle de divergence."],
+["La puissance de convergence, comparée à la divergence, est :","Beaucoup plus grande","Beaucoup plus faible","Identique","Nulle chez l'enfant","Elle permet de compenser temporairement l'exodéviation."],
+["Le début habituel des exotropies se situe vers :","7 à 8 ans ou plus","La naissance","6 à 12 mois","40 ans","Plus tardif que les ésotropies, avec des exceptions."],
+["Au début d'une exotropie, la règle est :","L'intermittence","La constance","La diplopie permanente","L'amblyopie profonde","L'intermittence persiste longtemps."],
+["Dans les exotropies au début, la vision binoculaire est :","Rarement perturbée ou absente","Toujours absente","Remplacée par une CRA constante","Perdue dès le premier épisode","La fusion est parfois de bonne qualité et la CRA assez rare."],
+["L'amblyopie dans le strabisme divergent primitif est :","Assez rare","Constante","Présente dans 80 % des cas","Toujours profonde","L'exotropie est souvent alternante."],
+["Avec l'âge, la position de repos en divergence :","Augmente, avec tendance à l'aggravation","Diminue jusqu'à disparaître","Reste parfaitement stable","Se transforme toujours en ésophorie","L'insuffisance de convergence joue aussi un grand rôle."],
+["Un strabisme divergent est dit concomitant car :","L'incomitance des strabismes paralytiques dans les versions y est classiquement absente","La déviation n'existe que de près","Il s'accompagne toujours d'amblyopie","Il est toujours intermittent","La déviation ne dépend pas, classiquement, de la direction du regard."],
+["La forme la plus fréquente de strabisme divergent chez l'enfant est :","Le strabisme divergent intermittent","L'exotropie constante","L'exotropie sensorielle","L'exotropie consécutive","Le patient a tantôt un regard normal, tantôt un œil qui fuit."],
+["Dans la genèse des exotropies, le facteur réfractif :","Occupe une place bien moindre que dans les ésotropies","Est le seul facteur","Est plus important que dans les ésotropies","Est toujours une hypermétropie forte","La réfraction pèse beaucoup moins."],
+["Non traité, un strabisme divergent :","Peut rester stationnaire longtemps ou se dégrader plus ou moins vite","Guérit toujours spontanément","S'aggrave toujours en quelques semaines","Devient toujours convergent","L'évolution dépend du type et de l'état binoculaire."],
+["Quelle classification historique précède celle de Burian ?","Celle de Duane","Celle de Parks","Celle de Gobin","Celle de Lang","Le cours cite Duane puis Burian."],
+["Les exotropies concomitantes primitives comprennent :","Constante, intermittente et exophorie-tropie","Sensorielle et consécutive","Paralytique et restrictive","Accommodative réfractive et non réfractive","Sensorielles et consécutives sont secondaires."],
+["Les exotropies secondaires comprennent :","Les formes sensorielles et consécutives","Les formes intermittentes uniquement","Les exophories","Les formes accommodatives","Secondaires à une baisse visuelle ou à un passage en divergence."],
+["Quelle proportion des exotropies représente l'exophorie-tropie (intermittente) ?","80 %","20 %","40 %","99 %","C'est la très grande majorité."],
+["La frontière entre exophorie et exotropie est :","Souvent difficile à tracer","Toujours évidente","Définie par la seule réfraction","Définie par le sexe du patient","Le cours insiste sur ce continuum."],
+["Quel signe clinique évocateur est typique de l'exotropie intermittente ?","La fermeture d'un œil à la forte lumière","Le torticolis permanent","La mydriase","Le larmoiement unilatéral","La photophobie est très évocatrice."],
+["Chez quel patient les signes fonctionnels sont-ils plus volontiers rapportés ?","L'adulte","Le nourrisson","L'enfant de moins de 2 ans","Aucun patient n'en rapporte jamais","L'enfant se plaint rarement."],
+["Que désigne l'incomitance de latéralité citée dans l'exotropie intermittente ?","La variation de l'angle selon l'œil fixateur","La variation de l'acuité selon l'éclairage","L'absence de convergence","La différence de réfraction entre les yeux","D'où l'intérêt de mesurer dans différentes positions du regard."],
+["Quel syndrome alphabétique est cité dans l'exotropie intermittente ?","Le syndrome V","Le syndrome X","Le syndrome Y","Le syndrome λ","Une hypertropie peut aussi être associée."],
+["Dans l'exotropie intermittente, la correspondance rétinienne est :","Souvent normale","Toujours anormale","Absente","Anormale de loin et de près","La vision binoculaire est conservée."],
+["Quelle épreuve permet d'éliminer les faux excès de divergence ?","L'épreuve du verre +3","Le test de Hess-Lancaster","La manométrie","Le test d'Ishihara","Elle recherche le rôle de l'accommodation."],
+["Quelle est la première étape de la prise en charge de l'exotropie intermittente ?","La correction optique totale","La chirurgie","Les prismes","La rééducation","Elle précède toute autre mesure."],
+["Pourquoi corriger une vision floue ou inégale ?","C'est un obstacle à la fusion qui favorise la suppression","Cela augmente le tonus de divergence utile","Cela supprime le syndrome V","Cela remplace toujours la chirurgie","La suppression aggrave le strabisme."],
+["Les exotropies constantes de l'adulte peuvent représenter :","L'évolution ultime d'un strabisme intermittent","La guérison d'une ésotropie","Une simple phorie","Un strabisme accommodatif","La compensation a fini par disparaître."],
+["Chez le jeune enfant, une exotropie constante est en général due à :","Des anomalies anatomiques ou des paralysies oculomotrices précoces","Une presbytie","Une convergence volontaire excessive","Une surcorrection de l'hypermétropie","Ces causes sont souvent très précoces."],
+["La déviation d'une exotropie constante :","Varie très peu avec les conditions visuelles, de loin comme de près","Disparaît de près","N'apparaît qu'à la fatigue","Change de sens selon l'éclairage","Elle est constante d'un examen à l'autre."],
+["Dans l'exotropie constante, la correspondance rétinienne est :","Anormale de près et de loin","Normale de près et de loin","Normale de près seulement","Toujours normale","Contrairement à la forme intermittente."],
+["L'amblyopie des exotropies constantes est fréquente et souvent liée à :","Une anisométropie","Un daltonisme","Une presbytie","Un rapport AC/A élevé","Le cours l'associe souvent à l'anisométropie."],
+["Quelle anomalie verticale, généralement précoce, est volontiers associée à l'exotropie constante ?","La DVD","Le ptosis","Le syndrome de Brown","La paralysie du III acquise","La DVD n'y est pas rare."],
+["Une exotropie sensorielle est due à :","La baisse de vision d'un œil","Une forte convergence accommodative","Une chirurgie d'ésotropie","Une cause psychique","La perte visuelle compromet la fusion."],
+["Le principal diagnostic différentiel de l'exotropie sensorielle est :","L'exotropie constante avec amblyopie profonde","L'exophorie simple","L'ésotropie accommodative","Le syndrome de Duane","La distinction peut être délicate."],
+["L'exemple typique d'exotropie sensorielle cité est :","L'aphakie unilatérale","La presbytie","La myopie bilatérale symétrique","Le daltonisme","Après cataracte sénile et surtout traumatique."],
+["Pourquoi l'aphakie unilatérale favorise-t-elle la déviation ?","Elle rompt la fusion et libère une hétérophorie préexistante","Elle augmente le rapport AC/A","Elle paralyse le droit latéral","Elle induit une ésophorie par accommodation","La déviation est pratiquement toujours une exotropie."],
+["Chez l'adulte aphake devenu exotrope, le symptôme habituel est :","La diplopie","La douleur oculaire","Le larmoiement","La micropsie","Sauf si l'enfant est très jeune ou l'acuité de l'œil opéré très mauvaise."],
+["À l'examen, l'exotropie sensorielle est presque toujours associée à :","Un élément vertical","Un nystagmus manifeste latent","Une rétraction du globe","Une mydriase","Élément vertical fréquemment retrouvé."],
+["Le pronostic des exotropies sensorielles est :","Généralement mauvais","Excellent","Toujours favorable sous prismes","Identique à celui de l'exophorie","Chez l'enfant l'amblyopie est très fréquente et la fusion de mauvaise qualité."],
+["Une exotropie consécutive spontanée correspond à :","Un passage spontané à la divergence","Une divergence après traumatisme","Une divergence présente à la naissance","Une divergence due à la fatigue seulement","L'angle est primitivement très variable."],
+["L'exotropie consécutive spontanée est associée à :","Une hypermétropie > 4 D, souvent corrigée tardivement","Une myopie > 10 D corrigée tôt","Une emmétropie","Une presbytie précoce","C'est l'association signalée par le cours."],
+["L'exotropie iatrogène survient après :","La chirurgie d'une ésotropie","La chirurgie de la cataracte bilatérale réussie","Une cycloplégie","Une rééducation","Elle peut être immédiate ou tardive."],
+["Le délai d'apparition d'une exotropie après chirurgie d'ésotropie est :","Immédiat ou tardif","Toujours immédiat","Toujours après 20 ans","Toujours de 1 mois","Un suivi prolongé est donc utile."],
+["La forme d'exophorie-tropie décrite comme « de type insuffisance de convergence » traduit :","Une divergence liée à un défaut de convergence","Un excès de convergence accommodative","Une paralysie du droit latéral","Un syndrome de restriction","La convergence ne suffit pas à compenser."],
+["Quelle situation psychique peut être en cause, selon le cours ?","Des exotropies psychosomatiques","Aucune, les causes sont toujours organiques","Des ésotropies congénitales","Des nystagmus isolés","Le cours les mentionne parmi les causes."],
+["Vrai ou faux : la variabilité de la déviation est la principale caractéristique motrice de l'exotropie intermittente.","Vrai","Faux","La variabilité et l'incomitance de latéralité dominent le tableau moteur."],
+["Vrai ou faux : la symptomatologie fonctionnelle est typiquement bruyante chez l'enfant exotrope intermittent.","Faux","Vrai","Elle est rarement observée chez l'enfant."],
+["Vrai ou faux : la différence entre strabismes divergents et convergents se limite au sens de la déviation.","Faux","Vrai","L'aspect clinique est en général très différent."]
+],
+[ // Leçon 9
+["Comment définir une exotropie intermittente ?","Une exotropie qui n'est pas manifeste tout le temps","Une exotropie présente uniquement de près","Une exotropie qui change d'œil","Une exotropie présente seulement avec correction","La dystonie est permanente mais la compensation est intermittente."],
+["Dans le SDI, qu'est-ce qui est réellement intermittent ?","La compensation de la déviation","La dystonie","L'amétropie","L'anomalie anatomique","Point fort du cours : la dystonie est permanente."],
+["Les SDI sont le plus souvent expliqués par :","Des mécanismes passifs anatomiques ou des anomalies toniques ou musculaires","Une infection virale","Une lésion rétinienne bilatérale","Une forte hypermétropie dans tous les cas","Ces facteurs sont responsables de la divergence."],
+["Au début, la déviation du SDI apparaît surtout :","En vision de loin","En vision de près","La nuit uniquement","Dans le regard en bas","La date de début est donc souvent mal précisée."],
+["Lequel favorise les épisodes d'exotropie ?","La fatigue, la maladie, la rêverie ou l'inattention","L'attention soutenue","La cycloplégie de routine","Un repos suffisant","Un patient attentif peut totalement contrôler sa déviation."],
+["Que faire face à un patient qui contrôle parfaitement durant l'examen ?","L'observer dès la salle d'attente et pendant l'interrogatoire","Conclure à l'absence de strabisme","Opérer immédiatement","Ne plus le revoir","L'observation spontanée est essentielle."],
+["Chez l'adulte, qu'est-ce qui peut aggraver la déviation ?","L'alcool et les neurosédatifs","La caféine uniquement","Les antibiotiques","Le sport","Ils diminuent la capacité de compensation."],
+["Les exotropies intermittentes sont plus fréquentes :","Dans les pays très ensoleillés, avec décompensation l'été","Dans les pays froids, en hiver","En altitude uniquement","Sans aucune influence géographique","La lumière intense favorise la décompensation."],
+["Quels contextes peuvent favoriser le SDI ?","Anomalies cranio-faciales et déficits neurologiques","Hypertension artérielle isolée","Diabète débutant","Allergies saisonnières","Ils sont cités comme facteurs favorisants."],
+["La photophobie dans le SDI :","Peut précéder l'exotropie intermittente","Apparaît toujours après la chirurgie","Exclut le diagnostic","N'existe que chez l'adulte","Le patient ferme souvent un œil à la forte lumière."],
+["Quel phénomène sensoriel est très fréquent dans l'exotropie intermittente ?","La suppression","La diplopie permanente","La métamorphopsie","La cécité corticale","D'où l'absence fréquente de plaintes."],
+["Le plus souvent, les enfants avec SDI :","Ne se plaignent de rien","Ont une diplopie invalidante","Ont des céphalées constantes","Ne peuvent pas lire","La suppression masque les symptômes."],
+["Une baisse d'acuité de loin (myopisation) dans le SDI peut témoigner :","D'un effort d'accommodation-convergence","D'une cataracte","D'un glaucome","D'une paralysie accommodative","L'accommodation est utilisée pour maintenir l'alignement."],
+["Quand réaliser le bilan sensoriel ?","Avant la décompensation à l'écran","Après une occlusion d'une heure","Seulement après la chirurgie","Après la dissociation maximale","Pour mesurer la stéréoscopie pendant les périodes de phorie."],
+["La vision stéréoscopique de près dans le SDI est le plus souvent :","Normale","Nulle","Toujours très altérée","Impossible à mesurer","Elle s'altère si le contrôle de près est mauvais ou en cas de microtropie."],
+["Quelle stéréoscopie est altérée le plus précocement et reflète mieux le contrôle ?","La stéréoscopie de loin","La stéréoscopie de près","Les deux simultanément","Aucune des deux","Mais les outils de mesure de loin sont peu répandus."],
+["Pour affirmer une dégradation sensorielle, il faut :","Plusieurs bilans, car la sensorialité est variable","Un seul test de Lang","Une seule mesure prismatique","Un examen sous anesthésie","La sensorialité varie d'un examen à l'autre."],
+["Les amplitudes de fusion en convergence sont souvent :","Normales de près, médiocres ou bonnes de loin","Nulles de près et de loin","Excellentes de loin et nulles de près","Toujours médiocres de près","En divergence elles peuvent être excellentes ou médiocres."],
+["L'amblyopie dans le SDI est :","Absente ou modérée, souvent liée à une anisométropie","Toujours profonde","Organique","Présente chez tous les patients","Elle est rarement importante."],
+["Quels tests évaluent la stéréoscopie de près ?","Titmus, Lang, TNO","Mentor et chat de Weiss","Hess-Lancaster","Ishihara et Farnsworth","La stéréoscopie de près peut rester longtemps conservée."],
+["Quels tests sont cités pour la stéréoscopie de loin ?","Mentor, chat de Weiss","Titmus, TNO","Lang, Titmus","Amsler, Ishihara","Ils témoignent mieux du contrôle."],
+["Le contrôle de la déviation s'apprécie essentiellement par :","Interrogatoire, inspection et écran unilatéral","Échographie et champ visuel","Kératométrie","Électrorétinogramme","Les méthodes objectives indirectes sont complémentaires."],
+["Une exotropie n'apparaissant qu'exceptionnellement et seulement à la fatigue correspond à un contrôle :","Excellent","Bon","Moyen","Mauvais","Échelle : excellent, bon, moyen, mauvais."],
+["Une exotropie apparaissant très rarement correspond à un contrôle :","Bon","Excellent","Moyen","Mauvais","Très rarement = bon contrôle."],
+["Une exotropie apparaissant assez fréquemment correspond à un contrôle :","Moyen","Excellent","Bon","Mauvais","Assez fréquemment = contrôle moyen."],
+["Une exotropie fréquente dans la vie courante, remarquée par l'entourage, traduit un contrôle :","Mauvais","Moyen","Bon","Excellent","C'est un argument d'intervention."],
+["À l'écran unilatéral, le contrôle est mauvais si :","L'exotropie survient spontanément ou le patient ne refusionne pas","Le sujet reste phorique","Le patient refusionne aussitôt","Le reflet cornéen reste centré","Impossibilité de refusionner = mauvais contrôle."],
+["Décompensation à l'écran puis refusion après un clignement ou un effort : le contrôle est :","Moyen","Excellent","Bon","Mauvais","La refusion est différée mais possible."],
+["Pourquoi faire une double estimation du contrôle (examen et entourage) ?","Les deux peuvent être discordants","La mesure prismatique est interdite","L'entourage remplace l'examen","La stéréoscopie est inutile","Le patient très attentif contrôle à l'examen ; les parents peuvent ignorer une tropie de loin."],
+["Quelle technique mesure la déviation maximale ?","L'écran alterné prismatique prolongé","L'écran unilatéral seul","Le reflet cornéen simple","Le punctum proximum","L'écran unilatéral distingue phorie et tropie."],
+["La mesure de loin se fait :","Avec la correction optique totale, à 5 m et si possible au-delà","Sans correction, à 33 cm","Avec addition +3, à 1 m","Sous occlusion binoculaire","La distance longue démasque mieux l'angle."],
+["La première mesure de près utilise :","Une cible accommodative, comme le cube de Lang","Une lumière seule","Un écran noir","Une mire située à 5 m","La lumière est utilisée dans un second temps si l'angle est réduit de près."],
+["En cas d'angle réduit de près, quelle addition utilise-t-on pour relâcher l'accommodation ?","+3 aux deux yeux","−3 aux deux yeux","+10 à l'œil dominant","Prisme de 3 DP base interne","Addition +3 ODG."],
+["L'épreuve de Burian-Marlow consiste en :","Une occlusion monoculaire","Une cycloplégie","Une adaptation prismatique","Une rééducation de fusion","Elle élimine la vergence fusionnelle, notamment la fusion proximale tenace."],
+["La durée classique de l'occlusion de Marlow est de :","Une heure","Cinq minutes","Deux semaines","Un mois","Certains auteurs recommandent une journée."],
+["Après l'occlusion de Marlow, l'écran alterné se fait :","Dès l'ablation, sans permettre la fusion","Après 30 minutes de vision binoculaire","Après une nuit de sommeil","Après des exercices de convergence","Toute refusion fausserait la mesure."],
+["Le test d'adaptation prismatique (TAP) est souvent indispensable avant chirurgie dans :","Les formes avec insuffisance de convergence","Les exotropies sensorielles de l'aphake","Les ésotropies précoces","Les nystagmus isolés","Il détermine le prisme maximal toléré de loin sans diplopie par ésotropie."],
+["La forme basique du SDI se définit par une différence loin/près de :","10 DP ou moins","Plus de 20 DP","Exactement 15 DP","Au moins 30 DP","Déviations proches de loin et de près."],
+["Quelle est la forme clinique la plus habituelle ?","Le pseudo-excès de divergence","L'excès de divergence vrai","La forme avec insuffisance de convergence","La forme paralytique","Exotropie de loin, exophorie de près au premier examen."],
+["Dans le pseudo-excès de divergence, après occlusion ou addition +3, l'angle de près :","Peut augmenter","Devient toujours convergent","Ne change jamais","Disparaît","Des vergences compensatrices masquaient la déviation de près."],
+["Avant d'attribuer une augmentation sous +3 à un rapport CA/A élevé, il faut :","Avoir fait l'épreuve de Marlow et vérifié qu'elle n'a pas majoré l'angle de près","Avoir opéré le patient","Avoir prescrit des verres concaves","Avoir fait 12 séances de rééducation","Sinon il peut s'agir d'un faux rapport CA/A élevé."],
+["L'excès de divergence vrai :","Est rare et l'incomitance persiste après occlusion et +3","Est la forme la plus fréquente","Disparaît après occlusion","Comporte un angle de près supérieur à celui de loin","Exotropie de loin supérieure d'au moins 10 DP."],
+["La forme avec insuffisance de convergence se caractérise par :","Une exotropie majorée en vision de près","Une exotropie majorée de loin","Une ésotropie de près","Des angles strictement égaux","De loin : exophorie ou exotropie modérée."],
+["Quels examens de motilité sont indispensables dans le SDI ?","Toutes les positions du regard avec la correction optique","La position primaire sans correction uniquement","La convergence seule","Le regard en haut uniquement","On recherche syndromes alphabétiques, verticalités et incomitances latérales."],
+["Une paralysie de l'oblique supérieur avec hypertropie non traitée favorise :","La décompensation de l'exophorie et la récidive postopératoire","La guérison spontanée","Une ésotropie congénitale","La disparition du syndrome V","Il faut la rechercher et la traiter."],
+["Dans le bilan réfractif d'un strabisme, la cycloplégie est :","Indispensable","Facultative","Contre-indiquée","Réservée aux adultes","Elle est indispensable dans tout strabisme."],
+["Concernant la myopie dans le SDI, il faut :","La corriger totalement","La sous-corriger systématiquement","Ne pas la corriger","La corriger seulement de près","Son aggravation favorise la décompensation."],
+["L'emploi de verres concaves (surcorrection) est déconseillé en raison :","Du risque d'asthénopie, surtout de près","Du risque de cataracte","Du risque de paralysie","De son coût uniquement","Position du cours."],
+["Une correction prismatique peut être indiquée à partir de :","2 ans et demi à 3 ans, si la déviation est modérée","La naissance","10 ans seulement","L'âge de la presbytie","Elle vise un état phorique stable."],
+["Les premiers essais prismatiques utilisent une puissance correspondant à :","La moitié de la déviation","Le double de la déviation","La totalité plus 10 DP","Un dixième de la déviation","La puissance peut rester inférieure à la déviation."],
+["Un inconvénient des prismes est :","La dépendance, avec augmentation progressive de la puissance nécessaire","La guérison trop rapide","L'apparition d'une cataracte","La perte de l'accommodation définitive","Le patient ne fait plus d'effort de convergence."],
+["L'occlusion intermittente dans le SDI consiste à :","Occlure l'œil préféré 1 à 2 heures par jour","Occlure l'œil dévié en permanence","Occlure les deux yeux la nuit","Occlure l'œil préféré 12 heures par jour","Elle pourrait limiter la suppression."],
+["La rééducation orthoptique est spécialement indiquée :","Dans la pseudo-insuffisance de convergence avec angle modéré de loin","En cas de correspondance rétinienne anormale","Dans les exotropies sensorielles profondes","En cas de doute sur la correspondance rétinienne","Elle vise à déneutraliser et améliorer les amplitudes de fusion."],
+["Quel est le maximum de séances de rééducation par an ?","12","50","100","Aucune limite","Un excès est inefficace et masque l'angle maximal."],
+["La rééducation est contre-indiquée :","S'il existe une anomalie ou un doute sur la correspondance rétinienne","Si la correspondance rétinienne est normale","En postopératoire avec CRN","En cas d'insuffisance de convergence","Il ne faut jamais tenter de traiter une CRA."],
+["Parmi les indications chirurgicales figure :","La dégradation de la vision binoculaire","Une phorie parfaitement contrôlée sans symptôme","La seule présence d'une anisométropie","Un test de Lang normal","Aussi : fréquence ou importance de la tropie, diplopie, asthénopie."],
+["En postopératoire immédiat, il est en général souhaitable d'obtenir :","Une légère surcorrection d'environ 10 D","Une sous-correction d'environ 10 D","Une exotropie de 30 D","Une hypertropie","Elle est favorable au résultat à long terme et doit disparaître en quelques mois."],
+["Une ésotropie consécutive avec rapport CA/A élevé en vision de près peut justifier :","Des verres doubles foyers ou progressifs","Des verres concaves","Une occlusion permanente","L'arrêt de toute correction","À anticiper si forte incomitance loin/près accommodative."],
+["Chez l'enfant de moins de 4 ans, le risque d'une surcorrection est :","Une ésotropie à petit angle avec perte de binocularité et amblyopie","Une myopie forte","Une cataracte","Un ptosis","Risque à connaître avant d'opérer un jeune enfant."],
+["Une sous-correction chirurgicale :","N'est pas de bon pronostic à long terme","Garantit la stabilité","Est toujours recherchée","Évite toute réintervention","Une réintervention ultérieure est souvent nécessaire."],
+["Lequel favorise la sous-correction ?","La méconnaissance de l'angle maximal","La correction totale préopératoire de l'hypermétropie","L'absence de syndrome alphabétique","La mesure à plus de 5 m","Aussi : incomitance loin/près, syndrome alphabétique, hypertropie, hypermétropie non corrigée."],
+["Comment juger le succès de la chirurgie du SDI ?","Sur les résultats moteur et sensoriel (stéréoscopie, neutralisation)","Sur l'alignement seul","Sur la seule satisfaction esthétique","Sur la seule acuité de près","Un bon résultat moteur ne suffit pas."],
+["Avant la chirurgie d'un SDI avec hypermétropie, il faut connaître :","L'angle maximal avec la correction optique totale","L'angle sans aucune correction seulement","Uniquement l'angle de près","La seule acuité visuelle","Même si la correction aggrave la divergence."]
+]
+];
+
+const ALL = DATA.flatMap((list, c) => list.map((q, i) => ({
+  id: c + "-" + i, c, q: q[0], a: q[1], opts: q.slice(1, -1), why: q[q.length - 1]
+})));
+const byId = new Map(ALL.map(q => [q.id, q]));
+const $ = id => document.getElementById(id);
+const MISSED = "orthomind-cd-missed", SESSION = "orthomind-cd-session";
+
+const load = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } };
+const save = (key, v) => { try { localStorage.setItem(key, JSON.stringify(v)); } catch {} };
+const drop = key => { try { localStorage.removeItem(key); } catch {} };
+
+let missed = new Set(load(MISSED, []).filter(id => byId.has(id)));
+let s = null; // {items:[{id,opts,pick}], i, mode, done}
+
+function shuffle(a) {
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+const el = (tag, text, cls) => {
+  const n = document.createElement(tag);
+  if (text !== undefined) n.textContent = text;
+  if (cls) n.className = cls;
+  return n;
+};
+function show(id) {
+  for (const x of ["home", "quiz", "result"]) $(x).hidden = x !== id;
+  window.scrollTo(0, 0);
+}
+function home() {
+  $("missed").textContent = `Revoir mes erreurs (${missed.size})`;
+  $("missed").disabled = !missed.size;
+  const stored = load(SESSION, null);
+  $("resume").hidden = !(stored && !stored.done && stored.items.every(it => byId.has(it.id)));
+  show("home");
+}
+function begin(list, mode) {
+  s = { i: 0, mode, done: false, items: list.map(q => ({
+    id: q.id, opts: q.opts.length === 2 ? ["Vrai", "Faux"] : shuffle([...q.opts]), pick: null })) };
+  render();
+  show("quiz");
+}
+const correct = it => it.pick === byId.get(it.id).a;
+
+function render() {
+  const it = s.items[s.i], q = byId.get(it.id), n = s.items.length;
+  const answered = s.items.filter(x => x.pick !== null);
+  const reveal = s.mode === "train" && it.pick !== null;
+  $("pos").textContent = `Question ${s.i + 1} / ${n}`;
+  $("tag").textContent = COURSES[q.c];
+  $("live").textContent = s.mode === "train"
+    ? `Score : ${answered.filter(correct).length} / ${answered.length}` : `Répondues : ${answered.length}`;
+  $("bar").max = n;
+  $("bar").value = answered.length;
+  $("question").textContent = q.q;
+  $("options").replaceChildren(...it.opts.map((o, k) => {
+    const b = el("button", `${k + 1}. ${o}`, "opt");
+    b.setAttribute("aria-pressed", it.pick === o);
+    if (reveal) {
+      b.disabled = true;
+      if (o === q.a) { b.classList.add("ok"); b.textContent += " ✓"; }
+      else if (o === it.pick) { b.classList.add("ko"); b.textContent += " ✗"; }
+    } else if (it.pick === o) b.style.borderColor = "#087b78";
+    b.onclick = () => answer(k);
+    return b;
+  }));
+  $("feedback").hidden = !reveal;
+  if (reveal) $("feedback").textContent = (correct(it) ? "✅ Correct. " : "❌ Incorrect. ") + q.why;
+  $("prev").disabled = s.i === 0;
+  $("next").disabled = s.i === n - 1;
+  save(SESSION, s);
+}
+function answer(k) {
+  const it = s.items[s.i];
+  if (k >= it.opts.length || (s.mode === "train" && it.pick !== null)) return;
+  it.pick = it.opts[k];
+  if (s.mode === "train") track(it);
+  render();
+}
+function track(it) {
+  correct(it) ? missed.delete(it.id) : missed.add(it.id);
+  save(MISSED, [...missed]);
+}
+function go(d) {
+  const j = s.i + d;
+  if (j < 0 || j >= s.items.length) return;
+  s.i = j;
+  render();
+  $("question").focus();
+}
+function finish() {
+  const left = s.items.filter(x => x.pick === null).length;
+  if (left && !confirm(`${left} question(s) sans réponse. Terminer quand même ?`)) return;
+  s.done = true;
+  drop(SESSION);
+  if (s.mode === "exam") s.items.filter(x => x.pick !== null).forEach(track);
+  const good = s.items.filter(correct).length, n = s.items.length;
+  $("score").textContent = `${good} / ${n} (${Math.round(100 * good / n)} %)`;
+  $("summary").textContent = `Note sur 20 : ${(20 * good / n).toFixed(1).replace(".", ",")}${left ? ` — ${left} sans réponse` : ""}`;
+  $("bycourse").replaceChildren(...COURSES.map((name, c) => {
+    const items = s.items.filter(x => byId.get(x.id).c === c);
+    if (!items.length) return "";
+    const tr = el("tr");
+    tr.append(el("td", name), el("td", `${items.filter(correct).length} / ${items.length}`));
+    return tr;
+  }));
+  const wrong = s.items.filter(x => !correct(x));
+  $("retry").disabled = !wrong.length;
+  $("retry").onclick = () => begin(shuffle(wrong.map(x => byId.get(x.id))), s.mode);
+  $("review").replaceChildren(...wrong.map(it => {
+    const q = byId.get(it.id), d = el("details");
+    d.append(el("summary", q.q), el("p", `Votre réponse : ${it.pick ?? "—"}`),
+      el("p", `Bonne réponse : ${q.a}`), el("p", q.why));
+    return d;
+  }));
+  show("result");
+}
+
+$("course").append(new Option(`Les 3 cours (${ALL.length} questions)`, "-1"),
+  ...COURSES.map((name, c) => new Option(`${name} (${DATA[c].length})`, c)));
+$("start").onclick = () => {
+  const c = +$("course").value, n = +$("count").value;
+  let list = c < 0 ? [...ALL] : ALL.filter(q => q.c === c);
+  if ($("shuffle").checked) shuffle(list);
+  begin(n ? list.slice(0, n) : list, $("mode").value);
+};
+$("missed").onclick = () => begin(shuffle([...missed].map(id => byId.get(id))), "train");
+$("resume").onclick = () => { s = load(SESSION, null); if (s) { render(); show("quiz"); } };
+$("prev").onclick = () => go(-1);
+$("next").onclick = () => go(1);
+$("finish").onclick = finish;
+$("quit").onclick = home;
+$("back").onclick = home;
+document.addEventListener("keydown", e => {
+  if ($("quiz").hidden || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (/^[1-4]$/.test(e.key)) answer(+e.key - 1);
+  else if (e.key === "ArrowLeft") go(-1);
+  else if (e.key === "ArrowRight") go(1);
+});
+home();
+</script>
+</body>
+</html>
